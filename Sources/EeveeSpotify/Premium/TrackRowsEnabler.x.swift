@@ -1,8 +1,11 @@
 import Orion
 
 class SPTFreeTierArtistHubRemoteURLResolverHook: ClassHook<NSObject> {
-    typealias Group = IOS14And15PremiumPatchingGroup
-    static let targetName = "SPTFreeTierArtistHubRemoteURLResolver"
+    typealias Group = V91PremiumPatchingGroup
+    
+    static var targetName: String {
+        return EeveeSpotify.hookTarget == .v91 ? "UIView" : "SPTFreeTierArtistHubRemoteURLResolver"
+    }
     
     func initWithViewURI(
         _ uri: NSURL,

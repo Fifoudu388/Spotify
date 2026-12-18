@@ -6,7 +6,7 @@ private let likedTracksRow: [String: Any] = [
 ]
 
 class HUBViewModelBuilderImplementationHook: ClassHook<NSObject> {
-    typealias Group = BasePremiumPatchingGroup
+    typealias Group = PremiumUIHooksGroup
     static let targetName: String = "HUBViewModelBuilderImplementation"
     
     func addJSONDictionary(_ dictionary: NSDictionary?) {
@@ -28,6 +28,7 @@ class HUBViewModelBuilderImplementationHook: ClassHook<NSObject> {
                 where: { $0["id"] as? String == "artist-entity-view-artist-tab-container" }
             ) {
                 if var childrenArray = components[index]["children"] as? [[String: Any]],
+                   !childrenArray.isEmpty,
                    var innerChildrenArray = childrenArray[0]["children"] as? [Any] {
                     
                     innerChildrenArray.insert(likedTracksRow, at: 0)

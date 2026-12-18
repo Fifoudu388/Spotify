@@ -6,11 +6,35 @@ struct EeveeSettingsVersionView: View {
     
     private func loadVersion() async throws {
         let release = try await GitHubHelper.shared.getLatestRelease()
-        latestVersion = String(release.tagName.dropFirst(5)) // swiftX.X
+        // Handle tag formats: "6.4.3", "v6.4.3", or "swift6.4.3"
+        var version = release.tagName
+        if version.hasPrefix("swift") {
+            version = String(version.dropFirst(5)) // swift6.4.3 -> 6.4.3
+        } else if version.hasPrefix("v") {
+            version = String(version.dropFirst(1)) // v6.4.3 -> 6.4.3
+        }
+        latestVersion = version
     }
     
     private var isUpdateAvailable: Bool {
-        latestVersion != nil && latestVersion != EeveeSpotify.version
+        guard let latestVersion = latestVersion else { return false }
+        return isNewerVersion(latestVersion, than: EeveeSpotify.version)
+    }
+    
+    private func isNewerVersion(_ version1: String, than version2: String) -> Bool {
+        let v1Components = version1.split(separator: ".").compactMap { Int($0) }
+        let v2Components = version2.split(separator: ".").compactMap { Int($0) }
+        
+        // Compare major, minor, patch
+        for i in 0..<max(v1Components.count, v2Components.count) {
+            let v1 = i < v1Components.count ? v1Components[i] : 0
+            let v2 = i < v2Components.count ? v2Components[i] : 0
+            
+            if v1 > v2 { return true }  // version1 is newer
+            if v1 < v2 { return false } // version1 is older
+        }
+        
+        return false // versions are equal
     }
     
     var body: some View {
@@ -18,13 +42,11 @@ struct EeveeSettingsVersionView: View {
             if isUpdateAvailable {
                 Link(
                     "update_available".localized,
-                    destination: URL(string: "https://github.com/whoeevee/EeveeSpotifyReborn/releases")!
+                    destination: URL(string: "https://github.com/jaydenjcpy/EeveeSpotifyReincarnated/releases")!
                 )
             }
         } footer: {
             VStack(alignment: .leading) {
-                Text("v\(EeveeSpotify.version)")
-                
                 if latestVersion == nil {
                     HStack(spacing: 10) {
                         ProgressView()

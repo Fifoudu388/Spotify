@@ -58,10 +58,10 @@ struct EeveeUISettingsView: View {
                 )
             }
             
-            NonIPadSpacerView()
+            SpacerView()
         }
         
-        .listStyle(GroupedListStyle())
+        .eeveeSettingsStyle()
         .animation(.default, value: lyricsColors)
     }
 }
