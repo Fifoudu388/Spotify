@@ -6,6 +6,10 @@ var statefulPlayer: StatefulPlayerImplementation?
 var backgroundViewModel: SPTNowPlayingBackgroundViewModel?
 var scrollDataSource: NowPlayingScrollDataSourceImplementation?
 
+private func storeBackgroundViewModel(_ viewModel: SPTNowPlayingBackgroundViewModel) {
+    backgroundViewModel = viewModel
+}
+
 var nowPlayingScrollViewController: NowPlayingScrollViewController?
 var npvScrollViewController: NPVScrollViewController?
 
@@ -152,7 +156,7 @@ class V91BackgroundViewModelCaptureHook: ClassHook<NSObject> {
         didChangeColor color: AnyObject,
         playerState: AnyObject
     ) {
-        backgroundViewModel = Dynamic.convert(viewModel, to: SPTNowPlayingBackgroundViewModel.self)
+        storeBackgroundViewModel(Dynamic.convert(viewModel, to: SPTNowPlayingBackgroundViewModel.self))
         orig.backgroundViewModel(viewModel, didChangeColor: color, playerState: playerState)
     }
 }
